@@ -1,0 +1,103 @@
+export const exerciseImageMap: Record<string, { start?: string; end?: string }> = {
+  "bw-squat": {
+    "start": "/exercises/bw-squat.webp",
+    "end": "/exercises/bw-squat-end.webp"
+  },
+  "bw-lunge": {
+    "start": "/exercises/bw-lunge.webp",
+    "end": "/exercises/bw-lunge-end.webp"
+  },
+  "bw-split-squat": {
+    "start": "/exercises/bw-split-squat.webp"
+  },
+  "bw-jump-squat": {},
+  "bw-glute-bridge": {
+    "start": "/exercises/bw-glute-bridge.webp"
+  },
+  "bw-single-leg-bridge": {
+    "start": "/exercises/bw-single-leg-bridge.webp"
+  },
+  "bw-donkey-kick": {
+    "start": "/exercises/bw-donkey-kick.webp"
+  },
+  "bw-rdl-single": {
+    "start": "/exercises/bw-rdl-single.webp"
+  },
+  "bw-good-morning": {
+    "start": "/exercises/bw-good-morning.webp",
+    "end": "/exercises/bw-good-morning-end.webp"
+  },
+  "bw-calf-raise": {
+    "start": "/exercises/bw-calf-raise.webp",
+    "end": "/exercises/bw-calf-raise-end.webp"
+  },
+  "bw-push-up": {
+    "start": "/exercises/bw-push-up.webp"
+  },
+  "bw-incline-push-up": {
+    "start": "/exercises/bw-incline-push-up.webp"
+  },
+  "bw-diamond-push-up": {
+    "start": "/exercises/bw-diamond-push-up.webp"
+  },
+  "bw-superman": {},
+  "bw-bird-dog": {
+    "start": "/exercises/bw-bird-dog.webp"
+  },
+  "bw-plank": {
+    "start": "/exercises/bw-plank.webp",
+    "end": "/exercises/bw-plank-end.webp"
+  },
+  "bw-bicycle-crunch": {
+    "start": "/exercises/bw-bicycle-crunch.webp",
+    "end": "/exercises/bw-bicycle-crunch-end.webp"
+  },
+  "bw-leg-raise": {
+    "start": "/exercises/bw-leg-raise.webp",
+    "end": "/exercises/bw-leg-raise-end.webp"
+  },
+  "bw-side-plank": {
+    "start": "/exercises/bw-side-plank.webp",
+    "end": "/exercises/bw-side-plank-end.webp"
+  },
+  "bw-high-knees": {
+    "start": "/exercises/bw-high-knees.webp"
+  },
+  "db-goblet-squat": {
+    "start": "/exercises/db-goblet-squat.webp",
+    "end": "/exercises/db-goblet-squat-end.webp"
+  },
+  "db-lunge": {
+    "start": "/exercises/db-lunge.webp",
+    "end": "/exercises/db-lunge-end.webp"
+  },
+  "db-rdl": {
+    "start": "/exercises/db-rdl.webp"
+  },
+  "db-row": {},
+  "db-overhead-press": {
+    "start": "/exercises/db-overhead-press.webp"
+  },
+  "db-lateral-raise": {
+    "start": "/exercises/db-lateral-raise.webp",
+    "end": "/exercises/db-lateral-raise-end.webp"
+  },
+  "db-chest-press": {
+    "start": "/exercises/db-chest-press.webp",
+    "end": "/exercises/db-chest-press-end.webp"
+  },
+  "db-curl": {
+    "start": "/exercises/db-curl.webp"
+  },
+  "db-tricep-ext": {
+    "start": "/exercises/db-tricep-ext.webp"
+  },
+  "db-sumo-squat": {
+    "start": "/exercises/db-sumo-squat.webp",
+    "end": "/exercises/db-sumo-squat-end.webp"
+  },
+  "db-deadlift": {
+    "start": "/exercises/db-deadlift.webp"
+  },
+  "db-renegade-row": {}
+};
