@@ -161,15 +161,15 @@ export default function MealsPage() {
 
       {/* Daily summary */}
       <div className="flex gap-3">
-        <div className="flex flex-1 items-center gap-2 rounded-lg bg-orange-50 px-3 py-2 dark:bg-orange-950/30">
-          <Flame className="h-4 w-4 text-orange-500" />
+        <div className="flex flex-1 items-center gap-2 rounded-lg bg-pink-950/30 px-3 py-2">
+          <Flame className="h-4 w-4 text-pink-400" />
           <div>
             <p className="text-lg font-bold">{dailyCals}</p>
             <p className="text-xs text-muted-foreground">calories</p>
           </div>
         </div>
-        <div className="flex flex-1 items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 dark:bg-blue-950/30">
-          <Beef className="h-4 w-4 text-blue-500" />
+        <div className="flex flex-1 items-center gap-2 rounded-lg bg-blue-950/30 px-3 py-2">
+          <Beef className="h-4 w-4 text-blue-400" />
           <div>
             <p className="text-lg font-bold">{dailyProtein}g</p>
             <p className="text-xs text-muted-foreground">protein</p>

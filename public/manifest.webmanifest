@@ -4,8 +4,8 @@
   "description": "Your personal fitness companion — workouts, meals, and progress tracking.",
   "start_url": "/today",
   "display": "standalone",
-  "theme_color": "#c95a3a",
-  "background_color": "#faf6f1",
+  "theme_color": "#ec4899",
+  "background_color": "#09090b",
   "icons": [
     {
       "src": "/icon-192.png",

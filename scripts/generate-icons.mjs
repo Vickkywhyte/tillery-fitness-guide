@@ -5,8 +5,8 @@ import { fileURLToPath } from "url";
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const publicDir = join(__dirname, "..", "public");
 
-const BG = "#c95a3a";
-const TEXT = "#ffffff";
+const BG = "#09090b";
+const TEXT = "#ec4899";
 
 async function generateIcon(size, filename) {
   const fontSize = Math.round(size * 0.36);

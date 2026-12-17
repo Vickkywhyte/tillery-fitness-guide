@@ -147,7 +147,7 @@ export default function ProgressPage() {
           <div>
             {monthWeightChange !== null ? (
               <>
-                <p className={cn("text-2xl font-bold", monthWeightChange < 0 ? "text-emerald-600" : monthWeightChange > 0 ? "text-red-500" : "")}>
+                <p className={cn("text-2xl font-bold", monthWeightChange < 0 ? "text-emerald-400" : monthWeightChange > 0 ? "text-red-400" : "")}>
                   {monthWeightChange > 0 ? "+" : ""}{monthWeightChange.toFixed(1)}
                 </p>
                 <p className="text-xs text-muted-foreground">lbs this month</p>
