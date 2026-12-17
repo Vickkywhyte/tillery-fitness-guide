@@ -15,7 +15,7 @@ const tabs = [
 export function BottomNav() {
   const pathname = usePathname();
 
-  if (pathname === "/onboarding") return null;
+  if (pathname === "/onboarding" || pathname === "/guide") return null;
 
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:static sm:border-b sm:border-t-0 sm:pb-0">

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Check, ChevronDown, Dumbbell, Scale, Target, UtensilsCrossed, ArrowRight, Settings } from "lucide-react";
+import { Check, ChevronDown, Dumbbell, Scale, Target, UtensilsCrossed, ArrowRight, Settings, BookOpen } from "lucide-react";
 import { ExerciseCard } from "@/components/exercise-card";
 import { exerciseImageMap } from "@/lib/exercise-image-map";
 import { useProfile } from "@/hooks/useProfile";
@@ -71,13 +71,22 @@ export default function TodayPage() {
           </h1>
           <p className="text-sm text-muted-foreground">Here&apos;s your fitness snapshot for today.</p>
         </div>
-        <Link
-          href="/onboarding"
-          className="mt-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
-          aria-label="Edit profile"
-        >
-          <Settings className="h-4 w-4" />
-        </Link>
+        <div className="mt-1 flex shrink-0 items-center gap-1.5">
+          <Link
+            href="/guide"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="User guide"
+          >
+            <BookOpen className="h-4 w-4" />
+          </Link>
+          <Link
+            href="/onboarding"
+            className="flex h-9 w-9 items-center justify-center rounded-full bg-secondary text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="Edit profile"
+          >
+            <Settings className="h-4 w-4" />
+          </Link>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
