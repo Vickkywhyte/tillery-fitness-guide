@@ -86,3 +86,4 @@ All user data is stored in the browser's localStorage:
 | `tillery-meal-swaps` | User's meal swap overrides |
 
 Data is personal and per-browser — it does not sync across devices. Clearing browser data will reset the app.
+# tillery-fitness-guide
