@@ -10,7 +10,10 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
   "bw-split-squat": {
     "start": "/exercises/bw-split-squat.webp"
   },
-  "bw-jump-squat": {},
+  "bw-jump-squat": {
+    "start": "/exercises/bw-jump-squat.webp",
+    "end": "/exercises/bw-jump-squat-end.webp"
+  },
   "bw-glute-bridge": {
     "start": "/exercises/bw-glute-bridge.webp"
   },
@@ -40,7 +43,10 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
   "bw-diamond-push-up": {
     "start": "/exercises/bw-diamond-push-up.webp"
   },
-  "bw-superman": {},
+  "bw-superman": {
+    "start": "/exercises/bw-superman.webp",
+    "end": "/exercises/bw-superman-end.webp"
+  },
   "bw-bird-dog": {
     "start": "/exercises/bw-bird-dog.webp"
   },
@@ -48,6 +54,8 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "start": "/exercises/bw-plank.webp",
     "end": "/exercises/bw-plank-end.webp"
   },
+  "bw-dead-bug": {},
+  "bw-mountain-climber": {},
   "bw-bicycle-crunch": {
     "start": "/exercises/bw-bicycle-crunch.webp",
     "end": "/exercises/bw-bicycle-crunch-end.webp"
@@ -60,6 +68,7 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "start": "/exercises/bw-side-plank.webp",
     "end": "/exercises/bw-side-plank-end.webp"
   },
+  "bw-burpee": {},
   "bw-high-knees": {
     "start": "/exercises/bw-high-knees.webp"
   },
@@ -74,9 +83,13 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
   "db-rdl": {
     "start": "/exercises/db-rdl.webp"
   },
-  "db-row": {},
+  "db-row": {
+    "start": "/exercises/db-row.webp",
+    "end": "/exercises/db-row-end.webp"
+  },
   "db-overhead-press": {
-    "start": "/exercises/db-overhead-press.webp"
+    "start": "/exercises/db-overhead-press.webp",
+    "end": "/exercises/db-overhead-press-end.webp"
   },
   "db-lateral-raise": {
     "start": "/exercises/db-lateral-raise.webp",
@@ -87,10 +100,12 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "end": "/exercises/db-chest-press-end.webp"
   },
   "db-curl": {
-    "start": "/exercises/db-curl.webp"
+    "start": "/exercises/db-curl.webp",
+    "end": "/exercises/db-curl-end.webp"
   },
   "db-tricep-ext": {
-    "start": "/exercises/db-tricep-ext.webp"
+    "start": "/exercises/db-tricep-ext.webp",
+    "end": "/exercises/db-tricep-ext-end.webp"
   },
   "db-sumo-squat": {
     "start": "/exercises/db-sumo-squat.webp",
@@ -99,5 +114,8 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
   "db-deadlift": {
     "start": "/exercises/db-deadlift.webp"
   },
-  "db-renegade-row": {}
+  "db-renegade-row": {
+    "start": "/exercises/db-renegade-row.webp",
+    "end": "/exercises/db-renegade-row-end.webp"
+  }
 };

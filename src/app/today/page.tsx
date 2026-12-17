@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Check, ChevronDown, Dumbbell, Scale, Target, UtensilsCrossed, ArrowRight, Settings } from "lucide-react";
@@ -24,7 +24,15 @@ function getGreeting(): string {
 export default function TodayPage() {
   const router = useRouter();
   const { profile, isLoaded } = useProfile();
-  const { state, toggleCompletion, getCompletionsForDate, isLoaded: progressLoaded } = useProgress();
+  const {
+    state,
+    toggleCompletion,
+    toggleExerciseCompletion,
+    isExerciseCompleted,
+    getCompletedExerciseCount,
+    getCompletionsForDate,
+    isLoaded: progressLoaded,
+  } = useProgress();
   const { plan } = usePlan(profile);
   const { getTodayMeals, isLoaded: mealsLoaded } = useMeals(!!profile);
 
@@ -88,6 +96,14 @@ export default function TodayPage() {
         todayWorkout={todayWorkout}
         isWorkoutComplete={isWorkoutComplete}
         onToggle={() => todayWorkout && toggleCompletion(todayWorkout.id, todayStr)}
+        todayStr={todayStr}
+        toggleExerciseCompletion={toggleExerciseCompletion}
+        isExerciseCompleted={isExerciseCompleted}
+        completedCount={todayWorkout ? getCompletedExerciseCount(todayWorkout.id, todayStr) : 0}
+        onAutoComplete={(workoutId: string) => {
+          const alreadyComplete = todayCompletions.some((c) => c.workoutId === workoutId && c.completed);
+          if (!alreadyComplete) toggleCompletion(workoutId, todayStr);
+        }}
       />
 
       <div className="rounded-xl border border-border bg-card p-4">
@@ -134,65 +150,114 @@ function TodayWorkoutCard({
   todayWorkout,
   isWorkoutComplete,
   onToggle,
+  todayStr,
+  toggleExerciseCompletion,
+  isExerciseCompleted,
+  completedCount,
+  onAutoComplete,
 }: {
   todayWorkout: import("@/types/workout").Workout | null;
   isWorkoutComplete: boolean;
   onToggle: () => void;
+  todayStr: string;
+  toggleExerciseCompletion: (workoutId: string, exerciseId: string, date: string) => void;
+  isExerciseCompleted: (workoutId: string, exerciseId: string, date: string) => boolean;
+  completedCount: number;
+  onAutoComplete: (workoutId: string) => void;
 }) {
   const [showExercises, setShowExercises] = useState(false);
+  const prevCompleted = useRef(completedCount);
+
+  useEffect(() => {
+    if (!todayWorkout) return;
+    const total = todayWorkout.exercises.length;
+    if (completedCount === total && prevCompleted.current < total) {
+      onAutoComplete(todayWorkout.id);
+    }
+    prevCompleted.current = completedCount;
+  }, [completedCount, todayWorkout, onAutoComplete]);
+
+  if (!todayWorkout) {
+    return (
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="p-4">
+          <h2 className="mb-2 font-semibold">Today&apos;s Workout</h2>
+          <p className="text-sm text-muted-foreground">Rest day — you&apos;ve earned it!</p>
+        </div>
+      </div>
+    );
+  }
+
+  const total = todayWorkout.exercises.length;
+  const exPct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
       <div className="p-4">
         <h2 className="mb-2 font-semibold">Today&apos;s Workout</h2>
-        {todayWorkout ? (
-          <div>
-            <button
-              type="button"
-              onClick={() => setShowExercises(!showExercises)}
-              className="flex w-full items-center justify-between text-left"
-            >
-              <p className="text-sm text-muted-foreground">
-                {todayWorkout.focus} — {todayWorkout.exercises.length} exercises, ~{todayWorkout.estimatedMinutes} min
-              </p>
-              <ChevronDown
-                className={cn(
-                  "ml-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform",
-                  showExercises && "rotate-180",
-                )}
-              />
-            </button>
-            <button
-              type="button"
-              onClick={onToggle}
-              className={cn(
-                "mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg text-base font-semibold transition-colors",
-                isWorkoutComplete
-                  ? "bg-primary/15 text-primary"
-                  : "bg-primary text-primary-foreground hover:bg-primary/90",
-              )}
-            >
-              {isWorkoutComplete ? (
-                <>
-                  <Check className="h-5 w-5" />
-                  Workout Complete!
-                </>
-              ) : (
-                "Mark Workout Complete"
-              )}
-            </button>
+        <button
+          type="button"
+          onClick={() => setShowExercises(!showExercises)}
+          className="flex w-full items-center justify-between text-left"
+        >
+          <p className="text-sm text-muted-foreground">
+            {todayWorkout.focus} — {total} exercises, ~{todayWorkout.estimatedMinutes} min
+          </p>
+          <ChevronDown
+            className={cn(
+              "ml-2 h-4 w-4 shrink-0 text-muted-foreground transition-transform",
+              showExercises && "rotate-180",
+            )}
+          />
+        </button>
+
+        {/* Exercise progress bar */}
+        <div className="mt-2.5 flex items-center gap-2">
+          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full rounded-full bg-primary transition-all duration-300"
+              style={{ width: `${exPct}%` }}
+            />
           </div>
-        ) : (
-          <p className="text-sm text-muted-foreground">Rest day — you&apos;ve earned it!</p>
-        )}
+          <span className="shrink-0 text-xs font-medium text-muted-foreground">
+            {completedCount}/{total}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onToggle}
+          className={cn(
+            "mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-lg text-base font-semibold transition-colors",
+            isWorkoutComplete
+              ? "bg-primary/15 text-primary"
+              : "bg-primary text-primary-foreground hover:bg-primary/90",
+          )}
+        >
+          {isWorkoutComplete ? (
+            <>
+              <Check className="h-5 w-5" />
+              Workout Complete!
+            </>
+          ) : (
+            "Mark Workout Complete"
+          )}
+        </button>
       </div>
 
-      {showExercises && todayWorkout && (
+      {showExercises && (
         <div className="border-t border-border">
           <ul className="divide-y divide-border">
             {todayWorkout.exercises.map((ex) => (
               <li key={ex.id}>
-                <ExerciseCard exercise={ex} imageEntry={exerciseImageMap[ex.id]} />
+                <ExerciseCard
+                  exercise={ex}
+                  imageEntry={exerciseImageMap[ex.id]}
+                  isCompleted={isExerciseCompleted(todayWorkout.id, ex.id, todayStr)}
+                  onToggleComplete={() =>
+                    toggleExerciseCompletion(todayWorkout.id, ex.id, todayStr)
+                  }
+                />
               </li>
             ))}
           </ul>

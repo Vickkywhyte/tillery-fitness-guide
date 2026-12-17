@@ -11,7 +11,15 @@ export interface WorkoutCompletion {
   completed: boolean;
 }
 
+export interface ExerciseCompletion {
+  date: string;
+  workoutId: string;
+  exerciseId: string;
+  completed: boolean;
+}
+
 export interface ProgressState {
   weights: WeightEntry[];
   completions: WorkoutCompletion[];
+  exerciseCompletions: ExerciseCompletion[];
 }

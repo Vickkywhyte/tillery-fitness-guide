@@ -1,11 +1,19 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import type { ProgressState, WeightEntry, WorkoutCompletion } from "@/types/progress";
+import type { ProgressState, WeightEntry, WorkoutCompletion, ExerciseCompletion } from "@/types/progress";
 
 const STORAGE_KEY = "tillery-progress";
 
-const EMPTY: ProgressState = { weights: [], completions: [] };
+const EMPTY: ProgressState = { weights: [], completions: [], exerciseCompletions: [] };
+
+function migrate(raw: ProgressState): ProgressState {
+  return {
+    weights: raw.weights ?? [],
+    completions: raw.completions ?? [],
+    exerciseCompletions: raw.exerciseCompletions ?? [],
+  };
+}
 
 export function useProgress() {
   const [state, setState] = useState<ProgressState>(EMPTY);
@@ -14,7 +22,7 @@ export function useProgress() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setState(JSON.parse(raw));
+      if (raw) setState(migrate(JSON.parse(raw)));
     } catch {
       // corrupted — start fresh
     }
@@ -50,10 +58,70 @@ export function useProgress() {
     });
   }, []);
 
+  const toggleExerciseCompletion = useCallback(
+    (workoutId: string, exerciseId: string, date: string) => {
+      setState((prev) => {
+        const idx = prev.exerciseCompletions.findIndex(
+          (c) => c.date === date && c.workoutId === workoutId && c.exerciseId === exerciseId,
+        );
+        let exerciseCompletions: ExerciseCompletion[];
+        if (idx >= 0) {
+          exerciseCompletions = [...prev.exerciseCompletions];
+          exerciseCompletions[idx] = {
+            ...exerciseCompletions[idx],
+            completed: !exerciseCompletions[idx].completed,
+          };
+        } else {
+          exerciseCompletions = [
+            ...prev.exerciseCompletions,
+            { date, workoutId, exerciseId, completed: true },
+          ];
+        }
+        const next = { ...prev, exerciseCompletions };
+        persist(next);
+        return next;
+      });
+    },
+    [],
+  );
+
+  const isExerciseCompleted = useCallback(
+    (workoutId: string, exerciseId: string, date: string): boolean => {
+      return state.exerciseCompletions.some(
+        (c) => c.date === date && c.workoutId === workoutId && c.exerciseId === exerciseId && c.completed,
+      );
+    },
+    [state],
+  );
+
+  const getCompletedExerciseCount = useCallback(
+    (workoutId: string, date: string): number => {
+      return state.exerciseCompletions.filter(
+        (c) => c.date === date && c.workoutId === workoutId && c.completed,
+      ).length;
+    },
+    [state],
+  );
+
   const getCompletionsForDate = useCallback(
     (date: string) => state.completions.filter((c) => c.date === date),
     [state],
   );
 
-  return { state, addWeight, toggleCompletion, getCompletionsForDate, isLoaded };
+  const getExerciseCompletionsForDate = useCallback(
+    (date: string) => state.exerciseCompletions.filter((c) => c.date === date && c.completed),
+    [state],
+  );
+
+  return {
+    state,
+    addWeight,
+    toggleCompletion,
+    toggleExerciseCompletion,
+    isExerciseCompleted,
+    getCompletedExerciseCount,
+    getCompletionsForDate,
+    getExerciseCompletionsForDate,
+    isLoaded,
+  };
 }

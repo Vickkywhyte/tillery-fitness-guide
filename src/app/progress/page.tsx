@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Scale } from "lucide-react";
+import { Check, Scale, Dumbbell, Calendar } from "lucide-react";
 import {
   LineChart,
   Line,
@@ -17,12 +17,20 @@ import { useProgress } from "@/hooks/useProgress";
 import { usePlan } from "@/hooks/usePlan";
 import { SetupPrompt } from "@/components/setup-prompt";
 import { PageSkeleton } from "@/components/page-skeleton";
-import { getCurrentWeekDays, today, formatDate } from "@/lib/date-utils";
+import { getCurrentWeekDays, today, formatDate, toISODate } from "@/lib/date-utils";
 import { cn } from "@/lib/utils";
 
 export default function ProgressPage() {
   const { profile, isLoaded: profileLoaded } = useProfile();
-  const { state, addWeight, toggleCompletion, getCompletionsForDate, isLoaded: progressLoaded } = useProgress();
+  const {
+    state,
+    addWeight,
+    toggleCompletion,
+    getCompletionsForDate,
+    getExerciseCompletionsForDate,
+    getCompletedExerciseCount,
+    isLoaded: progressLoaded,
+  } = useProgress();
   const { plan } = usePlan(profile);
 
   if (!profileLoaded) return <PageSkeleton />;
@@ -48,6 +56,39 @@ export default function ProgressPage() {
   const lost = startWeight - latestWeight;
   const progressPct = totalToLose > 0 ? Math.min(100, Math.max(0, Math.round((lost / totalToLose) * 100))) : 0;
 
+  const weekDays = getCurrentWeekDays();
+  const workoutCount = plan?.workouts.length ?? 0;
+
+  const weekWorkoutsCompleted = weekDays.reduce((acc, day, i) => {
+    if (i >= workoutCount) return acc;
+    const workout = plan?.workouts[i];
+    if (!workout) return acc;
+    const completions = getCompletionsForDate(day.date);
+    return acc + (completions.some((c) => c.workoutId === workout.id && c.completed) ? 1 : 0);
+  }, 0);
+
+  const weekExercisesCompleted = weekDays.reduce((acc, day) => {
+    return acc + getExerciseCompletionsForDate(day.date).length;
+  }, 0);
+
+  const now = new Date();
+  const monthStart = toISODate(new Date(now.getFullYear(), now.getMonth(), 1));
+  const todayStr = today();
+
+  const monthWorkoutsCompleted = state.completions.filter(
+    (c) => c.date >= monthStart && c.date <= todayStr && c.completed,
+  ).length;
+
+  const monthExercisesCompleted = state.exerciseCompletions.filter(
+    (c) => c.date >= monthStart && c.date <= todayStr && c.completed,
+  ).length;
+
+  const monthWeights = state.weights.filter((w) => w.date >= monthStart && w.date <= todayStr);
+  const monthWeightChange =
+    monthWeights.length >= 2
+      ? monthWeights[monthWeights.length - 1].weight - monthWeights[0].weight
+      : null;
+
   return (
     <div className="space-y-6 pb-24">
       <div>
@@ -66,8 +107,60 @@ export default function ProgressPage() {
       <WeekCalendar
         plan={plan}
         getCompletionsForDate={getCompletionsForDate}
+        getCompletedExerciseCount={getCompletedExerciseCount}
         onToggle={toggleCompletion}
       />
+
+      {/* This Week summary */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <Dumbbell className="h-4 w-4 text-primary" />
+          <h2 className="font-semibold">This Week</h2>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div>
+            <p className="text-2xl font-bold">{weekWorkoutsCompleted}<span className="text-base font-normal text-muted-foreground">/{workoutCount}</span></p>
+            <p className="text-xs text-muted-foreground">workouts completed</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold">{weekExercisesCompleted}</p>
+            <p className="text-xs text-muted-foreground">exercises checked</p>
+          </div>
+        </div>
+      </div>
+
+      {/* This Month summary */}
+      <div className="rounded-xl border border-border bg-card p-4">
+        <div className="mb-3 flex items-center gap-2">
+          <Calendar className="h-4 w-4 text-primary" />
+          <h2 className="font-semibold">This Month</h2>
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          <div>
+            <p className="text-2xl font-bold">{monthWorkoutsCompleted}</p>
+            <p className="text-xs text-muted-foreground">workouts</p>
+          </div>
+          <div>
+            <p className="text-2xl font-bold">{monthExercisesCompleted}</p>
+            <p className="text-xs text-muted-foreground">exercises</p>
+          </div>
+          <div>
+            {monthWeightChange !== null ? (
+              <>
+                <p className={cn("text-2xl font-bold", monthWeightChange < 0 ? "text-emerald-600" : monthWeightChange > 0 ? "text-red-500" : "")}>
+                  {monthWeightChange > 0 ? "+" : ""}{monthWeightChange.toFixed(1)}
+                </p>
+                <p className="text-xs text-muted-foreground">lbs this month</p>
+              </>
+            ) : (
+              <>
+                <p className="text-2xl font-bold text-muted-foreground">—</p>
+                <p className="text-xs text-muted-foreground">lbs this month</p>
+              </>
+            )}
+          </div>
+        </div>
+      </div>
 
       {state.weights.length > 0 && (
         <RecentEntries entries={state.weights} />
@@ -212,16 +305,18 @@ function WeightChart({ entries, goalWeight }: { entries: { date: string; weight:
 function WeekCalendar({
   plan,
   getCompletionsForDate,
+  getCompletedExerciseCount,
   onToggle,
 }: {
   plan: ReturnType<typeof usePlan>["plan"];
   getCompletionsForDate: (date: string) => { workoutId: string; completed: boolean }[];
+  getCompletedExerciseCount: (workoutId: string, date: string) => number;
   onToggle: (workoutId: string, date: string) => void;
 }) {
   const weekDays = getCurrentWeekDays();
   const workoutCount = plan?.workouts.length ?? 0;
 
-  function getWorkoutForDayIndex(dayIndex: number): { id: string; focus: string } | null {
+  function getWorkoutForDayIndex(dayIndex: number) {
     if (!plan || workoutCount === 0) return null;
     if (dayIndex >= workoutCount) return null;
     return plan.workouts[dayIndex];
@@ -238,6 +333,10 @@ function WeekCalendar({
             ? completions.some((c) => c.workoutId === workout.id && c.completed)
             : false;
           const isRest = !workout;
+
+          const exDone = workout ? getCompletedExerciseCount(workout.id, day.date) : 0;
+          const exTotal = workout ? workout.exercises.length : 0;
+          const hasPartial = !isComplete && exDone > 0;
 
           return (
             <button
@@ -258,7 +357,12 @@ function WeekCalendar({
                 {formatDate(day.date).split(" ")[1]}
               </span>
               {isComplete && <Check className="mt-0.5 h-3.5 w-3.5 text-primary" />}
-              {!isComplete && !isRest && (
+              {hasPartial && (
+                <span className="mt-0.5 text-[9px] font-medium text-primary">
+                  {exDone}/{exTotal}
+                </span>
+              )}
+              {!isComplete && !hasPartial && !isRest && (
                 <span className="mt-0.5 h-3.5 w-3.5 rounded-full border border-border" />
               )}
             </button>
