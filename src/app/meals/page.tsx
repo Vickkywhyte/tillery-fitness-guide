@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import {
   UtensilsCrossed,
   Flame,
@@ -50,7 +50,15 @@ export default function MealsPage() {
   } | null>(null);
 
   const [confirmRegenerate, setConfirmRegenerate] = useState(false);
+  const [showUpdated, setShowUpdated] = useState(false);
   const [expandedSlot, setExpandedSlot] = useState<MealCategory | null>(null);
+
+  useEffect(() => {
+    if (swapOpen) {
+      document.body.style.overflow = "hidden";
+      return () => { document.body.style.overflow = ""; };
+    }
+  }, [swapOpen]);
 
   const handleSwapOpen = useCallback(
     (date: string, category: MealCategory, currentId: string) => {
@@ -73,7 +81,7 @@ export default function MealsPage() {
 
   if (!profile) {
     return (
-      <div className="space-y-6 pb-24">
+      <div className="space-y-6 pb-28">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Meals</h1>
           <p className="text-muted-foreground">Your daily meal suggestions.</p>
@@ -103,33 +111,40 @@ export default function MealsPage() {
     : 0;
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-5 pb-28">
       <div className="flex items-start justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Meals</h1>
           <p className="text-muted-foreground">Your weekly meal plan.</p>
         </div>
-        <button
-          type="button"
-          onClick={() => {
-            if (confirmRegenerate) {
-              regenerate();
-              setConfirmRegenerate(false);
-            } else {
-              setConfirmRegenerate(true);
-              setTimeout(() => setConfirmRegenerate(false), 3000);
-            }
-          }}
-          className={cn(
-            "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-            confirmRegenerate
-              ? "bg-destructive text-destructive-foreground"
-              : "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+        <div className="flex flex-col items-end gap-1">
+          <button
+            type="button"
+            onClick={() => {
+              if (confirmRegenerate) {
+                regenerate();
+                setConfirmRegenerate(false);
+                setShowUpdated(true);
+                setTimeout(() => setShowUpdated(false), 2000);
+              } else {
+                setConfirmRegenerate(true);
+                setTimeout(() => setConfirmRegenerate(false), 3000);
+              }
+            }}
+            className={cn(
+              "flex min-h-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+              confirmRegenerate
+                ? "bg-destructive text-destructive-foreground"
+                : "bg-secondary text-secondary-foreground hover:bg-secondary/80",
+            )}
+          >
+            <RefreshCw className="h-4 w-4" />
+            {confirmRegenerate ? "Confirm?" : "New Plan"}
+          </button>
+          {showUpdated && (
+            <span className="text-xs font-medium text-primary animate-in fade-in">Plan updated ✓</span>
           )}
-        >
-          <RefreshCw className="h-4 w-4" />
-          {confirmRegenerate ? "Confirm?" : "New Plan"}
-        </button>
+        </div>
       </div>
 
       {/* Day selector */}
@@ -246,8 +261,12 @@ export default function MealsPage() {
       {/* Swap picker bottom sheet */}
       {swapOpen && (
         <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/40">
-          <div className="w-full max-w-lg animate-in slide-in-from-bottom rounded-t-2xl bg-background p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
-            <div className="mb-4 flex items-center justify-between">
+          <div
+            className="absolute inset-0"
+            onClick={() => setSwapOpen(null)}
+          />
+          <div className="relative z-10 flex max-h-[80vh] w-full max-w-lg animate-in slide-in-from-bottom flex-col rounded-t-2xl bg-background">
+            <div className="flex shrink-0 items-center justify-between px-5 pt-5 pb-3">
               <h3 className="font-semibold">Pick a replacement</h3>
               <button
                 type="button"
@@ -257,29 +276,31 @@ export default function MealsPage() {
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="space-y-2">
-              {swapOpen.alternatives.map((alt) => (
-                <button
-                  key={alt.id}
-                  type="button"
-                  onClick={() => handleSwapSelect(alt)}
-                  className="flex min-h-11 w-full items-start gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-secondary/50"
-                >
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                    <UtensilsCrossed className="h-4 w-4 text-primary" />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <p className="font-medium">{alt.name}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">
-                      {alt.description}
-                    </p>
-                    <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
-                      <span>{alt.approxCalories} cal</span>
-                      <span>{alt.protein}g protein</span>
+            <div className="overflow-y-auto px-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))]">
+              <div className="space-y-2">
+                {swapOpen.alternatives.map((alt) => (
+                  <button
+                    key={alt.id}
+                    type="button"
+                    onClick={() => handleSwapSelect(alt)}
+                    className="flex min-h-11 w-full items-start gap-3 rounded-lg border border-border p-3 text-left transition-colors hover:bg-secondary/50"
+                  >
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                      <UtensilsCrossed className="h-4 w-4 text-primary" />
                     </div>
-                  </div>
-                </button>
-              ))}
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{alt.name}</p>
+                      <p className="mt-0.5 text-xs text-muted-foreground line-clamp-2">
+                        {alt.description}
+                      </p>
+                      <div className="mt-1 flex gap-3 text-xs text-muted-foreground">
+                        <span>{alt.approxCalories} cal</span>
+                        <span>{alt.protein}g protein</span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

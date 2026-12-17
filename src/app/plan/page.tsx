@@ -14,12 +14,13 @@ import { cn } from "@/lib/utils";
 export default function PlanPage() {
   const { profile, isLoaded: profileLoaded } = useProfile();
   const { plan, regenerate, isLoaded: planLoaded } = usePlan(profile);
+  const [showUpdated, setShowUpdated] = useState(false);
 
   if (!profileLoaded) return <PageSkeleton />;
 
   if (!profile) {
     return (
-      <div className="space-y-6 pb-24">
+      <div className="space-y-6 pb-28">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Workout Plan</h1>
           <p className="text-muted-foreground">Build and manage your weekly training schedule.</p>
@@ -35,7 +36,7 @@ export default function PlanPage() {
   const todayDayIndex = (dayOfWeek + 6) % 7;
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-28">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Workout Plan</h1>
         <p className="text-muted-foreground">
@@ -49,7 +50,14 @@ export default function PlanPage() {
         ))}
       </div>
 
-      <RegenerateButton onRegenerate={regenerate} />
+      <RegenerateButton onRegenerate={() => {
+        regenerate();
+        setShowUpdated(true);
+        setTimeout(() => setShowUpdated(false), 2000);
+      }} />
+      {showUpdated && (
+        <p className="text-center text-sm font-medium text-primary animate-in fade-in">Plan updated ✓</p>
+      )}
     </div>
   );
 }

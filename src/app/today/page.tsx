@@ -34,7 +34,7 @@ export default function TodayPage() {
     isLoaded: progressLoaded,
   } = useProgress();
   const { plan } = usePlan(profile);
-  const { getTodayMeals, isLoaded: mealsLoaded } = useMeals(!!profile);
+  const { getTodayMeals, isLoaded: mealsLoaded } = useMeals(!!profile, profile?.dietPreference);
 
   useEffect(() => {
     if (isLoaded && !profile) router.replace("/onboarding");
@@ -63,7 +63,7 @@ export default function TodayPage() {
     : false;
 
   return (
-    <div className="space-y-5 pb-24">
+    <div className="space-y-5 pb-28">
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">

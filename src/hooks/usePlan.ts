@@ -7,6 +7,7 @@ import { generatePlan } from "@/lib/generate-plan";
 
 const PLAN_KEY = "tillery-plan";
 const PLAN_PROFILE_HASH_KEY = "tillery-plan-profile-hash";
+const PLAN_REGEN_KEY = "tillery-plan-regen";
 
 function hashProfile(p: Profile): string {
   const avoid = (p.avoidAreas ?? []).sort().join(",");
@@ -48,7 +49,10 @@ export function usePlan(profile: Profile | null) {
 
   const regenerate = useCallback(() => {
     if (!profile) return;
-    const newPlan = generatePlan(profile);
+    const prev = parseInt(localStorage.getItem(PLAN_REGEN_KEY) ?? "0", 10);
+    const next = prev + 1;
+    localStorage.setItem(PLAN_REGEN_KEY, String(next));
+    const newPlan = generatePlan(profile, next);
     localStorage.setItem(PLAN_KEY, JSON.stringify(newPlan));
     localStorage.setItem(PLAN_PROFILE_HASH_KEY, hashProfile(profile));
     setPlan(newPlan);

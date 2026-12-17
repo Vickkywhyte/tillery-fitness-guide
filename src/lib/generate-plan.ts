@@ -108,7 +108,7 @@ function estimateMinutes(exercises: Exercise[]): number {
 
 const HIGH_IMPACT_IDS = new Set(["bw-jump-squat", "bw-burpee", "bw-high-knees"]);
 
-export function generatePlan(profile: Profile): WeeklyPlan {
+export function generatePlan(profile: Profile, extraSeed = 0): WeeklyPlan {
   const split = getSplit(profile.workoutDays);
   const avoidAreas = profile.avoidAreas ?? [];
   const activityLevel = profile.activityLevel ?? "moderate";
@@ -121,7 +121,7 @@ export function generatePlan(profile: Profile): WeeklyPlan {
     return true;
   });
 
-  const seed = profile.workoutDays * 1000 + (profile.hasDumbbells ? 1 : 0) * 100 + Math.floor(profile.currentWeight);
+  const seed = profile.workoutDays * 1000 + (profile.hasDumbbells ? 1 : 0) * 100 + Math.floor(profile.currentWeight) + extraSeed * 7919;
 
   const repsMin = isLowActivity ? 8 : REPS_MIN;
   const repsMax = isLowActivity ? 12 : REPS_MAX;

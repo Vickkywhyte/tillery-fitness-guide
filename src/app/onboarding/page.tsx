@@ -89,7 +89,7 @@ export default function OnboardingPage() {
   if (!isLoaded) return null;
 
   return (
-    <div className="pb-24">
+    <div className="pb-28">
       <div className="mb-8">
         <h1 className="text-2xl font-bold tracking-tight">
           {isEditing ? "Edit Your Profile" : "Welcome to Tillery 💪"}

@@ -18,7 +18,7 @@ export function BottomNav() {
   if (pathname === "/onboarding" || pathname === "/guide") return null;
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-border bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:static sm:border-b sm:border-t-0 sm:pb-0">
+    <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-background/80 pb-[env(safe-area-inset-bottom)] backdrop-blur-lg sm:static sm:border-b sm:border-t-0 sm:pb-0">
       <div className="mx-auto flex max-w-lg items-center justify-around sm:max-w-2xl sm:justify-center sm:gap-2">
         {tabs.map((tab) => {
           const isActive = pathname === tab.href || (pathname === "/" && tab.href === "/today");

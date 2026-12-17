@@ -31,7 +31,7 @@ function pickWithNoRepeatWithin3(
   return result;
 }
 
-export function generateMealPlan(dietPreference?: string): MealPlan {
+export function generateMealPlan(dietPreference?: string, extraSeed = 0): MealPlan {
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const weekNumber = Math.ceil(
@@ -40,7 +40,7 @@ export function generateMealPlan(dietPreference?: string): MealPlan {
       1) /
       7,
   );
-  const seed = now.getFullYear() * 100 + weekNumber;
+  const seed = now.getFullYear() * 100 + weekNumber + extraSeed * 7919;
 
   const diet = dietPreference ?? "none";
   const breakfasts = pickWithNoRepeatWithin3(getMealsByCategory("breakfast", diet), 7, seed);

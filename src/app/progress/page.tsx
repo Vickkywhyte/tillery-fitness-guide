@@ -37,7 +37,7 @@ export default function ProgressPage() {
 
   if (!profile) {
     return (
-      <div className="space-y-6 pb-24">
+      <div className="space-y-6 pb-28">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Progress</h1>
           <p className="text-muted-foreground">Track your fitness journey over time.</p>
@@ -90,7 +90,7 @@ export default function ProgressPage() {
       : null;
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-28">
       <div>
         <h1 className="text-2xl font-bold tracking-tight">Progress</h1>
         <p className="text-muted-foreground">Track your fitness journey over time.</p>

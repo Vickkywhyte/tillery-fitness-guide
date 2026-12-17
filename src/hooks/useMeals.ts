@@ -8,6 +8,7 @@ import type { MealCategory } from "@/lib/meal-library";
 const MEALS_KEY = "tillery-meals";
 const SWAPS_KEY = "tillery-meal-swaps";
 const MEALS_DIET_KEY = "tillery-meals-diet";
+const MEALS_REGEN_KEY = "tillery-meals-regen";
 
 type SwapMap = Record<string, Partial<Record<MealCategory, Meal>>>;
 
@@ -109,7 +110,10 @@ export function useMeals(hasProfile: boolean, dietPreference?: string) {
   );
 
   const regenerate = useCallback(() => {
-    const plan = generateMealPlan(diet);
+    const prev = parseInt(localStorage.getItem(MEALS_REGEN_KEY) ?? "0", 10);
+    const next = prev + 1;
+    localStorage.setItem(MEALS_REGEN_KEY, String(next));
+    const plan = generateMealPlan(diet, next);
     localStorage.setItem(MEALS_KEY, JSON.stringify(plan));
     localStorage.setItem(MEALS_DIET_KEY, diet);
     localStorage.removeItem(SWAPS_KEY);

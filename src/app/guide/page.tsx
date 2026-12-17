@@ -32,8 +32,27 @@ const sections: GuideSection[] = [
           you want to work out (3, 4, or 5), and whether you have dumbbells.
         </p>
         <p>
-          The app uses this to generate a personalized workout plan and track your
-          progress toward your goal.
+          You&apos;ll also set three personalization preferences:
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong>Activity level</strong> — from &quot;Mostly sitting&quot; to
+            &quot;Very active.&quot; Lower levels get reduced reps and no
+            high-impact moves like jump squats or burpees.
+          </li>
+          <li>
+            <strong>Areas to avoid</strong> — optionally mark knees, lower back,
+            shoulders, or wrists. Exercises that stress those areas are filtered
+            out of your plan.
+          </li>
+          <li>
+            <strong>Dietary preference</strong> — choose Vegetarian, No seafood,
+            or No dairy to filter your meal suggestions accordingly.
+          </li>
+        </ul>
+        <p>
+          The app uses all of this to generate a personalized workout plan and
+          meal plan, and to track your progress toward your goal.
         </p>
         <p>
           To edit your profile later, tap the <strong>gear icon</strong> in the
@@ -179,7 +198,7 @@ export default function GuidePage() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <div className="space-y-6 pb-24">
+    <div className="space-y-6 pb-28">
       <div>
         <Link
           href="/today"
