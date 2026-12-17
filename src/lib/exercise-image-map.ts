@@ -8,23 +8,28 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "end": "/exercises/bw-lunge-end.webp"
   },
   "bw-split-squat": {
-    "start": "/exercises/bw-split-squat.webp"
+    "start": "/exercises/bw-split-squat.webp",
+    "end": "/exercises/bw-split-squat-end.webp"
   },
   "bw-jump-squat": {
     "start": "/exercises/bw-jump-squat.webp",
     "end": "/exercises/bw-jump-squat-end.webp"
   },
   "bw-glute-bridge": {
-    "start": "/exercises/bw-glute-bridge.webp"
+    "start": "/exercises/bw-glute-bridge.webp",
+    "end": "/exercises/bw-glute-bridge-end.webp"
   },
   "bw-single-leg-bridge": {
-    "start": "/exercises/bw-single-leg-bridge.webp"
+    "start": "/exercises/bw-single-leg-bridge.webp",
+    "end": "/exercises/bw-single-leg-bridge-end.webp"
   },
   "bw-donkey-kick": {
-    "start": "/exercises/bw-donkey-kick.webp"
+    "start": "/exercises/bw-donkey-kick.webp",
+    "end": "/exercises/bw-donkey-kick-end.webp"
   },
   "bw-rdl-single": {
-    "start": "/exercises/bw-rdl-single.webp"
+    "start": "/exercises/bw-rdl-single.webp",
+    "end": "/exercises/bw-rdl-single-end.webp"
   },
   "bw-good-morning": {
     "start": "/exercises/bw-good-morning.webp",
@@ -35,13 +40,16 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "end": "/exercises/bw-calf-raise-end.webp"
   },
   "bw-push-up": {
-    "start": "/exercises/bw-push-up.webp"
+    "start": "/exercises/bw-push-up.webp",
+    "end": "/exercises/bw-push-up-end.webp"
   },
   "bw-incline-push-up": {
-    "start": "/exercises/bw-incline-push-up.webp"
+    "start": "/exercises/bw-incline-push-up.webp",
+    "end": "/exercises/bw-incline-push-up-end.webp"
   },
   "bw-diamond-push-up": {
-    "start": "/exercises/bw-diamond-push-up.webp"
+    "start": "/exercises/bw-diamond-push-up.webp",
+    "end": "/exercises/bw-diamond-push-up-end.webp"
   },
   "bw-superman": {
     "start": "/exercises/bw-superman.webp",
@@ -54,8 +62,14 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "start": "/exercises/bw-plank.webp",
     "end": "/exercises/bw-plank-end.webp"
   },
-  "bw-dead-bug": {},
-  "bw-mountain-climber": {},
+  "bw-dead-bug": {
+    "start": "/exercises/bw-dead-bug.webp",
+    "end": "/exercises/bw-dead-bug-end.webp"
+  },
+  "bw-mountain-climber": {
+    "start": "/exercises/bw-mountain-climber.webp",
+    "end": "/exercises/bw-mountain-climber-end.webp"
+  },
   "bw-bicycle-crunch": {
     "start": "/exercises/bw-bicycle-crunch.webp",
     "end": "/exercises/bw-bicycle-crunch-end.webp"
@@ -81,7 +95,8 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "end": "/exercises/db-lunge-end.webp"
   },
   "db-rdl": {
-    "start": "/exercises/db-rdl.webp"
+    "start": "/exercises/db-rdl.webp",
+    "end": "/exercises/db-rdl-end.webp"
   },
   "db-row": {
     "start": "/exercises/db-row.webp",
@@ -112,7 +127,8 @@ export const exerciseImageMap: Record<string, { start?: string; end?: string }> 
     "end": "/exercises/db-sumo-squat-end.webp"
   },
   "db-deadlift": {
-    "start": "/exercises/db-deadlift.webp"
+    "start": "/exercises/db-deadlift.webp",
+    "end": "/exercises/db-deadlift-end.webp"
   },
   "db-renegade-row": {
     "start": "/exercises/db-renegade-row.webp",

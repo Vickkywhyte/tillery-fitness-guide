@@ -51,7 +51,6 @@ export function ExerciseCard({ exercise, imageEntry, isCompleted, onToggleComple
   return (
     <>
       <div className={cn("flex items-center", isCompleted && "opacity-60")}>
-        {/* Check button (only when tracking) */}
         {onToggleComplete && (
           <button
             type="button"
@@ -70,7 +69,6 @@ export function ExerciseCard({ exercise, imageEntry, isCompleted, onToggleComple
           </button>
         )}
 
-        {/* Tappable card body opens modal */}
         <button
           type="button"
           onClick={() => setModalOpen(true)}
@@ -79,16 +77,15 @@ export function ExerciseCard({ exercise, imageEntry, isCompleted, onToggleComple
             onToggleComplete ? "pr-4" : "px-4",
           )}
         >
-          {/* Thumbnail or placeholder */}
           <div className="shrink-0">
             {currentImage ? (
-              <div className="relative aspect-square w-20 overflow-hidden rounded-lg sm:w-24">
+              <div className="relative aspect-square w-20 overflow-hidden rounded-lg bg-white sm:w-24">
                 <Image
                   src={currentImage}
                   alt={exercise.name}
                   fill
                   sizes="(max-width: 640px) 80px, 96px"
-                  className="object-cover"
+                  className="object-contain p-0.5"
                   loading="lazy"
                 />
                 {hasBothImages && (
@@ -118,7 +115,6 @@ export function ExerciseCard({ exercise, imageEntry, isCompleted, onToggleComple
             )}
           </div>
 
-          {/* Details */}
           <div className="flex min-w-0 flex-1 flex-col justify-between">
             <div>
               <div className="flex items-start justify-between gap-2">
@@ -222,15 +218,17 @@ function ExerciseModal({
 
         <div className="px-4">
           {currentImage ? (
-            <div className="relative aspect-square w-full overflow-hidden rounded-xl">
-              <Image
-                src={currentImage}
-                alt={`${exercise.name}${hasBothImages ? (showEnd ? " — End position" : " — Start position") : ""}`}
-                fill
-                sizes="(max-width: 640px) 100vw, 384px"
-                className="object-cover"
-                priority
-              />
+            <div className="relative flex max-h-64 w-full items-center justify-center overflow-hidden rounded-xl bg-white p-2">
+              <div className="relative aspect-[4/3] w-full">
+                <Image
+                  src={currentImage}
+                  alt={`${exercise.name}${hasBothImages ? (showEnd ? " — End position" : " — Start position") : ""}`}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 384px"
+                  className="object-contain"
+                  priority
+                />
+              </div>
               {hasBothImages && (
                 <span className="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-xs font-semibold text-white">
                   {showEnd ? "End" : "Start"}
@@ -240,7 +238,7 @@ function ExerciseModal({
           ) : (
             <div
               className={cn(
-                "flex aspect-square w-full items-center justify-center rounded-xl",
+                "flex aspect-[4/3] w-full items-center justify-center rounded-xl",
                 muscleGroupPlaceholderBg[exercise.muscleGroup] ?? "bg-muted",
               )}
             >
