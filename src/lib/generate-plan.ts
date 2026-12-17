@@ -85,8 +85,8 @@ function pickExercises(
   return picked;
 }
 
-function catalogToExercise(cat: CatalogExercise, dayIndex: number): Exercise {
-  const reps = REPS_MIN + ((dayIndex * 3 + cat.id.length) % (REPS_MAX - REPS_MIN + 1));
+function catalogToExercise(cat: CatalogExercise, dayIndex: number, repsMin = REPS_MIN, repsMax = REPS_MAX): Exercise {
+  const reps = repsMin + ((dayIndex * 3 + cat.id.length) % (repsMax - repsMin + 1));
   return {
     id: cat.id,
     name: cat.name,
@@ -106,17 +106,29 @@ function estimateMinutes(exercises: Exercise[]): number {
   return Math.round(totalSeconds / 60);
 }
 
+const HIGH_IMPACT_IDS = new Set(["bw-jump-squat", "bw-burpee", "bw-high-knees"]);
+
 export function generatePlan(profile: Profile): WeeklyPlan {
   const split = getSplit(profile.workoutDays);
-  const available = exerciseLibrary.filter(
-    (e) => e.equipment === "none" || (profile.hasDumbbells && e.equipment === "dumbbell"),
-  );
+  const avoidAreas = profile.avoidAreas ?? [];
+  const activityLevel = profile.activityLevel ?? "moderate";
+  const isLowActivity = activityLevel === "sedentary" || activityLevel === "light";
+
+  const available = exerciseLibrary.filter((e) => {
+    if (e.equipment !== "none" && !(profile.hasDumbbells && e.equipment === "dumbbell")) return false;
+    if (avoidAreas.length > 0 && e.avoidTags?.some((t) => avoidAreas.includes(t))) return false;
+    if (isLowActivity && HIGH_IMPACT_IDS.has(e.id)) return false;
+    return true;
+  });
 
   const seed = profile.workoutDays * 1000 + (profile.hasDumbbells ? 1 : 0) * 100 + Math.floor(profile.currentWeight);
 
+  const repsMin = isLowActivity ? 8 : REPS_MIN;
+  const repsMax = isLowActivity ? 12 : REPS_MAX;
+
   const workouts: Workout[] = split.map((day, i) => {
     const picks = pickExercises(day.groups, available, EXERCISES_PER_WORKOUT, seed + i * 7);
-    const exercises = picks.map((p) => catalogToExercise(p, i));
+    const exercises = picks.map((p) => catalogToExercise(p, i, repsMin, repsMax));
     return {
       id: `w${i}`,
       dayLabel: day.label,

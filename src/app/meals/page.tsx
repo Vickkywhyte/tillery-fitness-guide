@@ -36,7 +36,7 @@ export default function MealsPage() {
     regenerate,
     getAlternatives,
     isLoaded: mealsLoaded,
-  } = useMeals(!!profile);
+  } = useMeals(!!profile, profile?.dietPreference);
 
   const [selectedDayIndex, setSelectedDayIndex] = useState(() => {
     const d = new Date().getDay();

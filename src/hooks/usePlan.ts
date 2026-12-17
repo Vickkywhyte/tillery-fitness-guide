@@ -9,7 +9,8 @@ const PLAN_KEY = "tillery-plan";
 const PLAN_PROFILE_HASH_KEY = "tillery-plan-profile-hash";
 
 function hashProfile(p: Profile): string {
-  return `${p.workoutDays}-${p.hasDumbbells}-${p.currentWeight}`;
+  const avoid = (p.avoidAreas ?? []).sort().join(",");
+  return `${p.workoutDays}-${p.hasDumbbells}-${p.currentWeight}-${p.activityLevel ?? "moderate"}-${avoid}`;
 }
 
 export function usePlan(profile: Profile | null) {

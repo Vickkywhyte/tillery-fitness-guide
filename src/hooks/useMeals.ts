@@ -7,6 +7,7 @@ import type { MealCategory } from "@/lib/meal-library";
 
 const MEALS_KEY = "tillery-meals";
 const SWAPS_KEY = "tillery-meal-swaps";
+const MEALS_DIET_KEY = "tillery-meals-diet";
 
 type SwapMap = Record<string, Partial<Record<MealCategory, Meal>>>;
 
@@ -14,10 +15,11 @@ function today(): string {
   return new Date().toISOString().split("T")[0];
 }
 
-export function useMeals(hasProfile: boolean) {
+export function useMeals(hasProfile: boolean, dietPreference?: string) {
   const [mealPlan, setMealPlan] = useState<MealPlan | null>(null);
   const [swaps, setSwaps] = useState<SwapMap>({});
   const [isLoaded, setIsLoaded] = useState(false);
+  const diet = dietPreference ?? "none";
 
   useEffect(() => {
     if (!hasProfile) {
@@ -25,25 +27,34 @@ export function useMeals(hasProfile: boolean) {
       return;
     }
 
+    const storedDiet = localStorage.getItem(MEALS_DIET_KEY);
+    const dietChanged = storedDiet !== null && storedDiet !== diet;
+
     let plan: MealPlan;
     try {
       const raw = localStorage.getItem(MEALS_KEY);
-      plan = raw ? JSON.parse(raw) : generateMealPlan();
+      plan = raw && !dietChanged ? JSON.parse(raw) : generateMealPlan(diet);
     } catch {
-      plan = generateMealPlan();
+      plan = generateMealPlan(diet);
     }
     localStorage.setItem(MEALS_KEY, JSON.stringify(plan));
+    localStorage.setItem(MEALS_DIET_KEY, diet);
     setMealPlan(plan);
 
-    try {
-      const rawSwaps = localStorage.getItem(SWAPS_KEY);
-      if (rawSwaps) setSwaps(JSON.parse(rawSwaps));
-    } catch {
-      // ignore
+    if (dietChanged) {
+      localStorage.removeItem(SWAPS_KEY);
+      setSwaps({});
+    } else {
+      try {
+        const rawSwaps = localStorage.getItem(SWAPS_KEY);
+        if (rawSwaps) setSwaps(JSON.parse(rawSwaps));
+      } catch {
+        // ignore
+      }
     }
 
     setIsLoaded(true);
-  }, [hasProfile]);
+  }, [hasProfile, diet]);
 
   const getTodayMeals = useCallback((): DayMeals | null => {
     if (!mealPlan) return null;
@@ -98,12 +109,19 @@ export function useMeals(hasProfile: boolean) {
   );
 
   const regenerate = useCallback(() => {
-    const plan = generateMealPlan();
+    const plan = generateMealPlan(diet);
     localStorage.setItem(MEALS_KEY, JSON.stringify(plan));
+    localStorage.setItem(MEALS_DIET_KEY, diet);
     localStorage.removeItem(SWAPS_KEY);
     setMealPlan(plan);
     setSwaps({});
-  }, []);
+  }, [diet]);
+
+  const getFilteredAlternatives = useCallback(
+    (category: MealCategory, excludeId: string, count = 3) =>
+      getAlternatives(category, excludeId, count, diet),
+    [diet],
+  );
 
   return {
     mealPlan,
@@ -111,7 +129,7 @@ export function useMeals(hasProfile: boolean) {
     getMealsForDate,
     swapMeal,
     regenerate,
-    getAlternatives,
+    getAlternatives: getFilteredAlternatives,
     isLoaded,
   };
 }

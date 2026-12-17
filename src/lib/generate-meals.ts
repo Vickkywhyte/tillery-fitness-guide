@@ -31,7 +31,7 @@ function pickWithNoRepeatWithin3(
   return result;
 }
 
-export function generateMealPlan(): MealPlan {
+export function generateMealPlan(dietPreference?: string): MealPlan {
   const now = new Date();
   const startOfYear = new Date(now.getFullYear(), 0, 1);
   const weekNumber = Math.ceil(
@@ -42,10 +42,11 @@ export function generateMealPlan(): MealPlan {
   );
   const seed = now.getFullYear() * 100 + weekNumber;
 
-  const breakfasts = pickWithNoRepeatWithin3(getMealsByCategory("breakfast"), 7, seed);
-  const lunches = pickWithNoRepeatWithin3(getMealsByCategory("lunch"), 7, seed + 1);
-  const dinners = pickWithNoRepeatWithin3(getMealsByCategory("dinner"), 7, seed + 2);
-  const snacks = pickWithNoRepeatWithin3(getMealsByCategory("snack"), 7, seed + 3);
+  const diet = dietPreference ?? "none";
+  const breakfasts = pickWithNoRepeatWithin3(getMealsByCategory("breakfast", diet), 7, seed);
+  const lunches = pickWithNoRepeatWithin3(getMealsByCategory("lunch", diet), 7, seed + 1);
+  const dinners = pickWithNoRepeatWithin3(getMealsByCategory("dinner", diet), 7, seed + 2);
+  const snacks = pickWithNoRepeatWithin3(getMealsByCategory("snack", diet), 7, seed + 3);
 
   const monday = new Date(now);
   monday.setDate(now.getDate() - ((now.getDay() + 6) % 7));
@@ -81,8 +82,9 @@ export function getAlternatives(
   category: MealCategory,
   excludeId: string,
   count = 3,
+  dietPreference?: string,
 ): Meal[] {
-  const pool = getMealsByCategory(category).filter((m) => m.id !== excludeId);
+  const pool = getMealsByCategory(category, dietPreference).filter((m) => m.id !== excludeId);
   const seed = Date.now() % 2147483647;
   return seededShuffle(pool, seed).slice(0, count).map(stripCategory);
 }

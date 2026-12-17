@@ -4,6 +4,28 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useProfile } from "@/hooks/useProfile";
 import type { Profile } from "@/types/profile";
+import type { ActivityLevel, DietPreference } from "@/types/profile";
+
+const ACTIVITY_OPTIONS: { label: string; value: ActivityLevel }[] = [
+  { label: "Mostly sitting", value: "sedentary" },
+  { label: "Light walks", value: "light" },
+  { label: "Regular exercise", value: "moderate" },
+  { label: "Very active", value: "active" },
+];
+
+const AVOID_OPTIONS = [
+  { label: "Knees", value: "knees" },
+  { label: "Lower back", value: "lower-back" },
+  { label: "Shoulders", value: "shoulders" },
+  { label: "Wrists", value: "wrists" },
+];
+
+const DIET_OPTIONS: { label: string; value: DietPreference }[] = [
+  { label: "No preference", value: "none" },
+  { label: "Vegetarian", value: "vegetarian" },
+  { label: "No seafood", value: "no-seafood" },
+  { label: "No dairy", value: "no-dairy" },
+];
 
 export default function OnboardingPage() {
   const router = useRouter();
@@ -15,6 +37,9 @@ export default function OnboardingPage() {
   const [goalWeight, setGoalWeight] = useState("");
   const [workoutDays, setWorkoutDays] = useState(3);
   const [hasDumbbells, setHasDumbbells] = useState(false);
+  const [activityLevel, setActivityLevel] = useState<ActivityLevel>("moderate");
+  const [avoidAreas, setAvoidAreas] = useState<string[]>([]);
+  const [dietPreference, setDietPreference] = useState<DietPreference>("none");
   const [prefilled, setPrefilled] = useState(false);
 
   useEffect(() => {
@@ -24,6 +49,9 @@ export default function OnboardingPage() {
       setGoalWeight(String(profile.goalWeight));
       setWorkoutDays(profile.workoutDays);
       setHasDumbbells(profile.hasDumbbells);
+      setActivityLevel(profile.activityLevel ?? "moderate");
+      setAvoidAreas(profile.avoidAreas ?? []);
+      setDietPreference(profile.dietPreference ?? "none");
       setPrefilled(true);
     }
   }, [isLoaded, profile, prefilled]);
@@ -34,6 +62,12 @@ export default function OnboardingPage() {
     }
   }
 
+  function toggleAvoidArea(area: string) {
+    setAvoidAreas((prev) =>
+      prev.includes(area) ? prev.filter((a) => a !== area) : [...prev, area],
+    );
+  }
+
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     const p: Profile = {
@@ -42,6 +76,9 @@ export default function OnboardingPage() {
       goalWeight: goalWeight ? parseFloat(goalWeight) : parseFloat(currentWeight) - 20,
       workoutDays,
       hasDumbbells,
+      activityLevel,
+      avoidAreas,
+      dietPreference,
     };
     saveProfile(p);
     router.push("/today");
@@ -59,8 +96,8 @@ export default function OnboardingPage() {
         </h1>
         <p className="mt-1 text-muted-foreground">
           {isEditing
-            ? "Update your details and we’ll adjust your plan."
-            : "Let’s set up your profile so we can personalize your fitness plan."}
+            ? "Update your details and we'll adjust your plan."
+            : "Let's set up your profile so we can personalize your fitness plan."}
         </p>
       </div>
 
@@ -156,6 +193,72 @@ export default function OnboardingPage() {
                   onClick={() => setHasDumbbells(opt.value)}
                   className={`min-h-11 flex-1 rounded-lg border text-base font-medium transition-colors ${
                     hasDumbbells === opt.value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-background text-foreground hover:border-primary/50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-medium">
+              How active are you day-to-day?
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {ACTIVITY_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setActivityLevel(opt.value)}
+                  className={`min-h-11 rounded-lg border text-sm font-medium transition-colors ${
+                    activityLevel === opt.value
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-background text-foreground hover:border-primary/50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-medium">
+              Any areas to avoid? <span className="font-normal text-muted-foreground">(optional)</span>
+            </span>
+            <div className="flex flex-wrap gap-2">
+              {AVOID_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => toggleAvoidArea(opt.value)}
+                  className={`min-h-11 rounded-lg border px-4 text-sm font-medium transition-colors ${
+                    avoidAreas.includes(opt.value)
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-input bg-background text-foreground hover:border-primary/50"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div>
+            <span className="mb-1.5 block text-sm font-medium">
+              Dietary preference
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {DIET_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setDietPreference(opt.value)}
+                  className={`min-h-11 rounded-lg border text-sm font-medium transition-colors ${
+                    dietPreference === opt.value
                       ? "border-primary bg-primary text-primary-foreground"
                       : "border-input bg-background text-foreground hover:border-primary/50"
                   }`}

@@ -12,7 +12,15 @@ export function useProfile() {
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) setProfile(JSON.parse(raw));
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setProfile({
+          activityLevel: "moderate",
+          avoidAreas: [],
+          dietPreference: "none",
+          ...parsed,
+        });
+      }
     } catch {
       // corrupted data — treat as no profile
     }
